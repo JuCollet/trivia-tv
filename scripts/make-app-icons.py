@@ -1,6 +1,6 @@
 import sys
-# Regenerates the app icons and TV images from one square artwork (1254 px or more).
-# Usage: python3 scripts/make-app-icons.py <artwork.png> <repo root> <banner preview.png>  (needs Pillow)
+# Regenerates the app icons from one square artwork (1254 px or more).
+# Usage: python3 scripts/make-app-icons.py <artwork.png> <repo root>  (needs Pillow)
 from PIL import Image, ImageDraw, ImageFilter
 src_path, repo = sys.argv[1], sys.argv[2]
 A = f"{repo}/assets"
@@ -57,19 +57,3 @@ def tv_icon(w, h):
     return bg
 for name, (w, h) in {"appletv-icon": (1280, 768), "appletv-icon-small": (400, 240), "appletv-icon-small-2x": (800, 480)}.items():
     save(tv_icon(w, h), f"images/tv/{name}.png")
-
-# Android TV banner (320x180): icon + existing wordmark on the theme collage.
-W, H = 1280, 720
-banner = cover(Image.open(f"{A}/splash/background.jpg").convert("RGB"), W, H)
-banner = Image.blend(banner, Image.new("RGB", (W, H), NAVY), 0.45)
-icon = rounded(src.resize((500, 500), Image.LANCZOS))
-shadow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-ImageDraw.Draw(shadow).rounded_rectangle((70, 126, 580, 636), radius=110, fill=(0, 0, 0, 150))
-banner.paste(shadow.filter(ImageFilter.GaussianBlur(18)), (0, 0), shadow.filter(ImageFilter.GaussianBlur(18)))
-banner.paste(icon, (70, 110), icon)
-logo = Image.open(f"{A}/splash/logo.png").convert("RGBA")
-lw = 620
-logo = logo.resize((lw, round(logo.height * lw / logo.width)), Image.LANCZOS)
-banner.paste(logo, (W - lw - 40, (H - logo.height) // 2), logo)
-save(banner.resize((320, 180), Image.LANCZOS), "images/tv/android-banner.png")
-banner.save(sys.argv[3])
